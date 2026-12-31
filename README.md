@@ -15,7 +15,7 @@ modules/                     reusable homelab.* modules (all opt-in)
   base.nix                   admin user + SSH keys, NetworkManager, mDNS, Nix settings
   disk.nix                   disko layout: GPT, 1 GiB ESP, ext4 root (UEFI, systemd-boot)
   laptop-server.nix          ignore lid, never suspend, blank the screen
-  containers.nix             podman, daily `podman auto-update`, containers retry every 30 s
+  containers.nix             podman, hourly `podman auto-update`, containers retry every 30 s
   tunnel.nix                 Cloudflare Tunnel; services add hostname -> origin
   tailscale.nix              Tailscale client (log in once with `sudo tailscale up`)
   gitops.nix                 every 5 min: rebuild from the newest commit on GitHub
@@ -408,7 +408,7 @@ on the old install:
   `services.tailscale.extraSetFlags` in `hosts/blackout/default.nix`, e.g.
   `[ "--ssh" ]`, and push. They are applied with `tailscale set`.
 - **New backend version:** push to gorilla-blackout `master`. The workflow
-  publishes `:latest`, and the laptop's daily `podman auto-update` pulls it
+  publishes `:latest`, and the laptop's hourly `podman auto-update` pulls it
   and restarts the container. To update right away:
   `ssh toni@blackout sudo podman auto-update`.
 - **Logs:**

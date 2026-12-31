@@ -11,7 +11,7 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Run `podman auto-update` daily. Containers labelled
+        Run `podman auto-update` hourly. Containers labelled
         `io.containers.autoupdate=registry` are re-pulled and restarted when
         their tag (e.g. `latest`) points to a new image.
       '';
@@ -29,8 +29,16 @@ in
     };
     virtualisation.oci-containers.backend = "podman";
 
-    # podman ships podman-auto-update.{service,timer}; this just enables the timer.
-    systemd.timers.podman-auto-update.wantedBy = lib.mkIf cfg.autoUpdate [ "timers.target" ];
+    # podman ships podman-auto-update.{service,timer}; this enables the timer
+    # and makes it hourly. The empty string clears the shipped daily schedule,
+    # which would otherwise stay active alongside ours.
+    systemd.timers.podman-auto-update = lib.mkIf cfg.autoUpdate {
+      wantedBy = [ "timers.target" ];
+      timerConfig.OnCalendar = [
+        ""
+        "hourly"
+      ];
+    };
 
     # If a container fails to start (e.g. the image can't be pulled because
     # the internet isn't up yet after a power cut), retry every 30 s for as
